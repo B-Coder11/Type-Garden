@@ -2,39 +2,41 @@
 <title>Type Garden</title>
 <meta name="author" content="Rishabh">
 <link rel=preconnect href="https://fonts.googleapis.com">
--->
-<link rel=preconnect href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel=stylesheet>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#000;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;cursor:text;touch-action:none}
-#bar{position:fixed;left:24px;right:24px;bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font:12px 'DM Mono',monospace;letter-spacing:.04em;user-select:none}
-#hints{display:flex;gap:20px;flex-wrap:wrap;opacity:.6}
-#ctrls{display:flex;gap:8px;align-items:center}
-#pal{display:flex;gap:6px;align-items:center;padding:4px 6px;border:1px solid #3A3A3A;border-radius:999px}
+#hints{position:fixed;top:20px;left:24px;font:12px 'DM Mono',monospace;letter-spacing:.08em;opacity:.65;user-select:none;pointer-events:none}
+#credit{position:fixed;bottom:20px;left:24px;font:500 24px 'DM Mono',monospace;letter-spacing:.08em;opacity:.95;user-select:none;pointer-events:none}
+#pal{position:fixed;right:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;padding:6px 4px;border:1px solid #3A3A3A;border-radius:999px}
 #pal button{width:22px;height:22px;padding:0;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 #pal i{width:10px;height:10px;border-radius:50%}
-#credit{position:fixed;top:18px;left:24px;font:500 22px 'DM Mono',monospace;letter-spacing:.04em;opacity:.85;color:#888;user-select:none;pointer-events:none}
-#png{background:transparent;border:1px solid #3A3A3A;color:inherit;font:inherit;padding:8px 14px;border-radius:999px;cursor:pointer}
+#png{position:fixed;right:24px;bottom:20px;background:transparent;border:1px solid #3A3A3A;color:inherit;font:12px 'DM Mono',monospace;letter-spacing:.04em;padding:8px 14px;border-radius:999px;cursor:pointer}
 #inp{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none}
-@media(max-width:600px){#bar{left:14px;right:14px;bottom:14px;gap:10px}#hints{gap:12px;font-size:11px}#credit{left:14px;top:14px;font-size:16px}}
+@media(max-width:600px){#hints{top:14px;left:14px;font-size:10px;max-width:70vw}#credit{left:14px;bottom:16px;font-size:16px}#png{right:14px;bottom:14px}#pal{right:10px}}
 </style>
 <canvas id=cv></canvas>
-<input id=inp autocapitalize=on autocomplete=off autocorrect=off spellcheck=false aria-label="Type to grow a garden">
+<input id=inp autocapitalize=off autocomplete=off autocorrect=off spellcheck=false aria-label="Type to grow a garden">
+<div id=hints>" Type To Grow ~ Space Cuts ~ Backspace Withers ~ Enter Clears "</div>
 <div id=credit>Insta: @Duel Motoverse</div>
-<div id=bar><div id=hints><Fspan>" Type To Grow ~</span><span> Space Cuts ~</span><span> Backspace Withers ~</span><span> Enter Clears "</span></div>
-<div id=ctrls><div id=pal></div><button id=png>PNG</button></div></div>
+<div id=pal></div>
+<button id=png>PNG</button>
 <script>
 const F='"Playfair Display",Georgia,serif';
 // name, background, flower, stem & leaf, flower line, type
-const PAL=[['Rose noir','#000000','#FF1400','#3257FF','#FFB4A8','#FFFFFF'],['Paper','#F3EEE4','#FF3B1F','#1C2B8F','#FFD2C4','#111111'],['Midnight','#0D1B4C','#FF5A4E','#9FB4FF','#FFD6CF','#FFFFFF'],['Citrus','#0E1A12','#FF8A00','#1FA463','#FFE2B8','#FFF6E8'],['Orchid','#140A1F','#E63CFF','#2FB8A6','#F9D1FF','#FFFFFF'],['Moss','#133A2A','#FFB7C5','#7FD18B','#FFFFFF','#F6F1E7'],['Tomato','#FF1400','#FFF1E0','#0B0B0B','#FF1400','#000000'],['Butter','#FFE9A8','#E4002B','#0F5132','#FFC2C2','#1A1A1A'],['Blush','#FAD4D8','#C8102E','#274690','#FFE3E6','#1A1A1A'],['Mono','#000000','#F2F2F2','#6E6E6E','#000000','#FFFFFF']];
-const OPT={boil:true,recoil:20,density:1};
+const PAL=[['Rose noir','#000000','#FF1400','#3257FF','#FFB4A8','#FFFFFF'],['Paper','#F3EEE4','#FF3B1F','#1C2B8F','#FFD2C4','#111111'],['Midnight','#0D1B4C','#FF5A4E','#9FB4FF','#FFD6CF','#FFFFFF'],['Citrus','#0E1A12','#FF8A00','#1FA463','#FFE2B8','#FFF6E8'],['Orchid','#140A1F','#E63CFF','#2FB8A6','#F9D1FF','#FFFFFF'],['Moss','#133A2A','#FFB7C5','#7FD18B','#FFFFFF','#F6F1E7'],['Tomato','#FF1400','#FFF1E0','#0B0B0B','#FF1400','#000000'],['Butter','#FFE9A8','#E4002B','#0F5132','#FFC2C2','#1A1A1A'],['Blush','#FAD4D8','#C8102E','#274690','#FFE3E6','#1A1A1A'],['Mono','#000000','#F2F2F2','#6E6E6E','#000000','#FFFFFF'],
+// my own palettes
+['Sunset','#2B0F2E','#FF7A59','#FFC857','#FFE1C6','#FFF4E6'],['Ocean','#04202C','#FF6B6B','#2EC4B6','#FFD6D6','#E8FFFB'],['Lavender','#EFE6FF','#7B2CBF','#3A0CA3','#E0C3FC','#1B0B3A']];
+// my settings: boil = jitter on/off, boilMs = jitter speed, boilAmp = jitter strength, recoil = stem pull-back,
+// density = how many stems/leaves, daisyP = chance a bloom is a daisy, roseScale = rose size, wobble = petal edge wobble
+const OPT={boil:true,boilMs:100,boilAmp:0.014,recoil:28,density:1.25,daisyP:0.25,roseScale:1.3,wobble:1.6};
 const cv=document.getElementById('cv'),g=cv.getContext('2d'),inp=document.getElementById('inp'),SENT='\u200b';
 let pi=0,C,BG,W,H,dpr,letters=[],uid=1,cache={},Sd=0,St=0,cx=0,cy=0,tcx=0,tcy=0,wrapped=false,lastKey=0,mx=null,my=0,rand=Math.random,lt=0,fa={},_now=0;
 const T0=performance.now();
 function setPal(i){pi=i;const p=PAL[i];BG=p[1];C={red:p[2],blue:p[3],line:p[4],text:p[5],vein:p[1]};
- document.body.style.background=BG;const b=document.getElementById('bar');b.style.color=p[5];document.getElementById('pal').style.background=BG;
- document.getElementById('credit').style.color=p[5];
+ document.body.style.background=BG;
+ ['hints','credit','png'].forEach(id=>document.getElementById(id).style.color=p[5]);
+ document.getElementById('pal').style.background=BG;
  [...document.querySelectorAll('#pal button')].forEach((el,k)=>{el.style.border='1.5px solid '+(k===i?p[5]:(PAL[k][1]===BG?'#3A3A3A':'transparent'));el.style.transform=k===i?'scale(1.1)':''})}
 PAL.forEach((p,i)=>{const b=document.createElement('button');b.title=p[0];b.style.background=p[1];b.innerHTML='<i style="background:'+p[2]+'"></i>';
  b.onclick=e=>{e.stopPropagation();setPal(i)};document.getElementById('pal').appendChild(b)});
@@ -102,9 +104,10 @@ function grow(r,E,nid,p,o){
  for(let i=0;i<nl;i++){const u=0.25+r()*0.6,[q,a]=at(P,u);sd=-sd;
   E.push({t:'leaf',id:nid(),x:q[0],y:q[1],a:a+sd*(0.55+r()*0.5),L:(0.14+r()*0.2)*(o.depth?0.8:1),bend:(r()-0.5)*1.2,layer:layerAt(segs,u),d0:o.d0+dur*u})}
  const[tp,ta]=at(P,1),td=o.d0+dur*0.8,tl=layerAt(segs,1);
- if(tip==='rose'){const R=(0.13+r()*0.15)*p.big*(o.depth?0.75:1),over=tp[1]>-0.78&&tp[1]<0.05&&Math.abs(tp[0])<p.w*0.5,layer=over?(r()<0.22?1:0):(r()<0.6?1:tl);
-  E.push({t:'rose',id:nid(),x:tp[0],y:tp[1],R,rot:(r()-0.5),ph1:r()*6.28,ph2:r()*6.28,turns:1.8+r(),layer,d0:td});
-  if(r()<0.2){const oo=ta+(r()<0.5?1:-1)*1.3;E.push({t:'rose',id:nid(),x:tp[0]+Math.cos(oo)*R*1.4,y:tp[1]+Math.sin(oo)*R*1.4,R:R*(0.6+r()*0.3),rot:(r()-0.5)*1.2,ph1:r()*6.28,ph2:r()*6.28,turns:1.8+r(),layer,d0:td+120})}}
+ if(tip==='rose'){const R=(0.13+r()*0.15)*p.big*(o.depth?0.75:1)*OPT.roseScale,over=tp[1]>-0.78&&tp[1]<0.05&&Math.abs(tp[0])<p.w*0.5,layer=over?(r()<0.22?1:0):(r()<0.6?1:tl);
+  // my change: some blooms are daisies instead of roses
+  E.push({t:'rose',dz:r()<OPT.daisyP,id:nid(),x:tp[0],y:tp[1],R,rot:(r()-0.5),ph1:r()*6.28,ph2:r()*6.28,turns:1.8+r(),layer,d0:td});
+  if(r()<0.25){const oo=ta+(r()<0.5?1:-1)*1.3;E.push({t:'rose',dz:false,id:nid(),x:tp[0]+Math.cos(oo)*R*1.4,y:tp[1]+Math.sin(oo)*R*1.4,R:R*(0.6+r()*0.3),rot:(r()-0.5)*1.2,ph1:r()*6.28,ph2:r()*6.28,turns:1.8+r(),layer,d0:td+120})}}
  else if(tip==='fan'){const sp=0.6+r()*0.3;for(let j=0;j<2;j++)E.push({t:'leaf',id:nid(),x:tp[0],y:tp[1],a:ta+(j-0.5)*sp,L:0.2+r()*0.2,bend:(j-0.5)*0.8,layer:tl,d0:td+j*60})}
  else if(tip==='leaf')E.push({t:'leaf',id:nid(),x:tp[0],y:tp[1],a:ta+(r()-0.5)*0.3,L:0.16+r()*0.16,bend:r()-0.5,layer:tl,d0:td});
  if(!o.depth&&r()<0.3){const u=0.35+r()*0.35,[q,a]=at(P,u);
@@ -144,13 +147,13 @@ function leaf(bx,by,a,L,bend){if(L<0.5)return;const ca=Math.cos(a),sa=Math.sin(a
  const tip=ax(1),base=ax(0);B.fill([base,...s1.slice(1,N),tip,tip,...s2.slice(1,N).reverse(),base],C.blue);
  if(L>6){const v=[];for(let i=0;i<=8;i++)v.push(ax(0.08+0.72*i/8));B.stroke(v,C.vein,Math.max(0.8,L*0.03))}}
 function rose(cx,cy,R,rot,e,a,tl){
- const cr=Math.cos(rot),sr=Math.sin(rot),tm=tl?Math.hypot(tl[0],tl[1]):0,ux=tm?tl[0]/tm:0,uy=tm?tl[1]/tm:0,sq=-0.28*tm;
+ const cr=Math.cos(rot),sr=Math.sin(rot),tm=tl?Math.hypot(tl[0],tl[1]):0,ux=tm?tl[0]/tm:0,uy=tm?tl[1]/tm:0,sq=-0.28*tm,wb=OPT.wobble;
  const T=(x,y,z=0)=>{let dx=x*cr-y*sr,dy=x*sr+y*cr;if(tm){const k=(dx*ux+dy*uy)*sq;dx+=k*ux+tl[0]*R*z;dy+=k*uy+tl[1]*R*z}return[cx+dx,cy+dy]};
  const P=[[0,-0.36,0.56,0.54,0,0,0],[-0.5,-0.06,0.6,0.6,-0.35,0,0],[0.52,-0.06,0.6,0.6,0.35,0,0],[-0.42,0.3,0.62,0.48,0.2,0.12,1],[0.47,0.3,0.62,0.48,-0.2,0.12,1],[0.05,0.42,0.56,0.38,0,0.14,0]];
  const ax0=0,ay0=0.5,lw=Math.max(0.8,R*0.045),st=85;
- P.forEach((q,i)=>{const s=spr((a-i*st)/1000,8,14);if(s<=0.001)return;
+ P.forEach((q,i)=>{const s=spr((a-i*st)/1000,7,16);if(s<=0.001)return; // my change: bouncier petals
   const open=(1-Math.min(1,s))*(q[0]<0?0.5:-0.5),ang=q[4]+open,ca=Math.cos(ang),sa=Math.sin(ang);
-  const pt=th=>{const rr=1+0.08*Math.sin(3*th+e.ph1+i)+0.04*Math.sin(5*th+e.ph2),lx=Math.cos(th)*q[2]*rr,ly=Math.sin(th)*q[3]*rr,
+  const pt=th=>{const rr=1+0.08*wb*Math.sin(3*th+e.ph1+i)+0.04*wb*Math.sin(5*th+e.ph2),lx=Math.cos(th)*q[2]*rr,ly=Math.sin(th)*q[3]*rr,
    px=q[0]+lx*ca-ly*sa,py=q[1]+lx*sa+ly*ca;return T((ax0+(px-ax0)*s)*R,(ay0+(py-ay0)*s)*R,q[5])};
   const pts=[];for(let k=0;k<26;k++)pts.push(pt(k/26*Math.PI*2));B.fill(pts,C.red);
   if(q[6]&&R>=12&&s>0.4){const arc=[];for(let k=0;k<=14;k++)arc.push(pt(Math.PI*(1.18+0.64*k/14)));strokeRange(arc,0,Math.min(1,(s-0.4)/0.5),C.line,lw*0.8)}});
@@ -159,6 +162,16 @@ function rose(cx,cy,R,rot,e,a,tl){
   for(let i=0;i<=70;i++){const u=i/70,th=e.ph1+u*turns*Math.PI*2,rr=R*(0.08+0.57*u);sp.push(T(Math.cos(th)*rr*1.05,Math.sin(th)*rr*0.72-0.12*R,0.34-0.24*u))}
   strokeRange(sp,0,fr,C.line,lw);
   if(R>=14){for(let i=0;i<=36;i++){const u=i/36;scl.push(T((-0.72+1.5*u)*R,0.36*R+0.16*R*Math.abs(Math.sin(u*Math.PI*3)),0.18))}strokeRange(scl,0,fr,C.line,lw)}}}
+// my change: daisy flower (10 petals spring open one by one, then the centre pops)
+function daisy(cx,cy,R,rot,e,a){
+ const n=10,len0=R*1.05;
+ for(let i=0;i<n;i++){const s=spr((a-i*45)/1000,7,16);if(s<=0.001)continue;
+  const ang=rot+i/n*Math.PI*2,len=len0*Math.min(1.15,s),wd=R*0.24,ca=Math.cos(ang),sa=Math.sin(ang),pts=[];
+  for(let k=0;k<14;k++){const th=k/14*Math.PI*2,px=len*0.58+Math.cos(th)*len*0.46,py=Math.sin(th)*wd;
+   pts.push([cx+px*ca-py*sa,cy+px*sa+py*ca])}
+  B.fill(pts,C.line)}
+ const cs=Math.min(1.2,spr((a-n*45)/1000,8,14));
+ if(cs>0.01){const pts=[];for(let k=0;k<14;k++){const th=k/14*Math.PI*2;pts.push([cx+Math.cos(th)*R*0.3*cs,cy+Math.sin(th)*R*0.3*cs])}B.fill(pts,C.red)}}
 function faceTurn(e,x,y){let wx=0,wy=0;
  if(mx!=null){const dx=mx-x,dy=my-y,d=Math.hypot(dx,dy),reach=300;
   if(d<reach&&d>0.001){const w=1-d/reach,s=w*w*(3-2*w)*Math.min(1,d/40);wx=dx/d*s;wy=dy/d*s}}
@@ -176,16 +189,17 @@ function drawStem(e,l,age,kk,st,f,amp,layer,frO){
  for(const th of e.thorns)if(fr>th.u&&layerAt(e.segs,th.u)===layer)thorn(P,th.u,th.s,S)}
 function drawEl(e,l,age,kk,st,f,amp){
  const S=st.S,j=jit(e.id,f,amp),wx=(x,y)=>wpt(st,l,l.x+x*S+j[0],l.y+y*S+j[1]);
- if(e.t==='leaf'){const sc=spr((age-e.d0)/1000,7,15)*kk;if(sc<=0)return;const p=wx(e.x,e.y);leaf(p[0],p[1],e.a+j[2],e.L*S*sc,e.bend)}
+ if(e.t==='leaf'){const sc=spr((age-e.d0)/1000,6,17)*kk;if(sc<=0)return;const p=wx(e.x,e.y);leaf(p[0],p[1],e.a+j[2],e.L*S*sc,e.bend)}
  else{const a=age-e.d0;if(a<0||kk<=0.001)return;const p=wx(e.x,e.y),tl=faceTurn(e,p[0],p[1]);
-  rose(p[0],p[1],e.R*S*kk,e.rot+j[2]+tl[0]*0.22,e,a,tl)}}
+  if(e.dz)daisy(p[0],p[1],e.R*S*kk,e.rot+j[2]+tl[0]*0.22,e,a);
+  else rose(p[0],p[1],e.R*S*kk,e.rot+j[2]+tl[0]*0.22,e,a,tl)}}
 function render(now){
  const S=Sd,L=letters,act=L.filter(l=>!l.dead);_now=now;const st={S};
  for(const l of L){let tx=0,ty=0;
   if(!l.dead&&l.ch!==' '&&mx!=null){const dx=mx-l.x,dy=my-(l.y-S*0.6),d=Math.hypot(dx,dy),reach=Math.max(260,S*3.2);
    if(d<reach&&d>1){const w=1-d/reach,s=w*w*(3-2*w);tx=dx/d*s;ty=dy/d*s}}
   const c=l.lean||(l.lean=[0,0]);c[0]+=(tx-c[0])*0.07;c[1]+=(ty-c[1])*0.07}
- const f=OPT.boil?Math.floor(now/120):0,amp=OPT.boil?Math.max(0.8,S*0.01):0,kd=l=>l.dead?1-eo((now-l.dead)/260):1;
+ const f=OPT.boil?Math.floor(now/OPT.boilMs):0,amp=OPT.boil?Math.max(1.2,S*OPT.boilAmp):0,kd=l=>l.dead?1-eo((now-l.dead)/260):1;
  const draw=layer=>{for(const l of L){if(l.ch===' '||!l.els)continue;const age=now-l.birth,kk=kd(l);
   const each=e=>{if(e.t==='stem')drawStem(e,l,age,kk,st,f,amp,layer);else if(e.layer===layer)drawEl(e,l,age,kk,st,f,amp)};
   l.els.forEach(each);if(l.endEls)l.endEls.forEach(each);
@@ -198,11 +212,11 @@ function paint(now,caret){
  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle=BG;g.fillRect(0,0,W,H);render(now);
  if(caret){const S=Sd,on=now-lastKey<500||Math.floor(now/530)%2===0,hf=eo((now-T0)/600);
   if(on&&hf>0){const hh=0.8*S*hf,w=Math.max(2,S*0.03);B.rect(cx-w/2,cy-hh/2,w,hh,C.text)}}}
+let k;
 function frame(){requestAnimationFrame(frame);const now=performance.now(),dt=Math.min(64,now-(lt||now));lt=now,k=1-Math.exp(-dt/80);
  Sd+=(St-Sd)*k;cx+=(tcx-cx)*k;cy+=(tcy-cy)*k;
  for(const l of letters)if(!l.dead&&l.tx!=null){l.x+=(l.tx-l.x)*k;l.y+=(l.ty-l.y)*k}
  letters=letters.filter(l=>!(l.dead&&now-l.dead>300));paint(now,true)}
-let k;
 
 // ---------- input ----------
 function add(ch,now){const A=letters.filter(l=>!l.dead),last=A[A.length-1];
@@ -241,7 +255,7 @@ document.getElementById('png').onclick=savePNG;
 
 setPal(0);resize();
 document.fonts.load(`700 100px ${F}`).then(()=>{cache={};layout()}).catch(()=>{});
-// start with "By Rishabh" growing
-setTimeout(()=>{const now=performance.now();for(const ch of 'By Rishabh')add(ch,now+0)},300);
+// start with a word growing
+setTimeout(()=>{const now=performance.now();for(const ch of 'by Rishabh')add(ch,now)},300);
 frame();inp.focus({preventScroll:true});
 </script>
