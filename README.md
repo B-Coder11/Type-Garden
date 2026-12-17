@@ -2,7 +2,7 @@
 
 Type a word and flowers grow out of the letters.
 
-Live:** https://b-coder11.github.io/Type-Garden/
+Live: https://b-coder11.github.io/Type-Garden/
 
 How it works
 - Type to grow flowers and stems out of each letter
